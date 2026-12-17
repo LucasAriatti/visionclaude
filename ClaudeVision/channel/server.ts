@@ -531,4 +531,13 @@ log(`   Dashboard:  http://localhost:${PORT}`)
 log(`   Enter token in iOS app → Settings → Channel Token`)
 
 // Auto-open dashboard in default browser
-Bun.spawn(['open', `http://localhost:${PORT}`], { stdout: 'ignore', stderr: 'ignore' })
+try {
+  const url = `http://localhost:${PORT}`
+  const cmd =
+    process.platform === 'win32' ? ['cmd', '/c', 'start', '', url]
+    : process.platform === 'darwin' ? ['open', url]
+    : ['xdg-open', url]
+  Bun.spawn(cmd, { stdout: 'ignore', stderr: 'ignore' })
+} catch {
+  // Opening the browser is best-effort; the dashboard URL is logged above.
+}
