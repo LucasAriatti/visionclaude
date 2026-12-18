@@ -78,10 +78,13 @@
 	<dict>
 		<key>AppLinkURLScheme</key>
 		<string>claudevision://</string>
+		<!-- Developer Mode needs no credentials ("0"), as in Meta's samples.
+		     For a release channel, use the App ID / Client Token from
+		     Wearables Developer Center. -->
 		<key>MetaAppID</key>
-		<string>925481547016740</string>
+		<string>0</string>
 		<key>ClientToken</key>
-		<string>AR|925481547016740|1308aa9551a5f26ffb9763a60110d88a</string>
+		<string>0</string>
 		<key>TeamID</key>
 		<string>$(DEVELOPMENT_TEAM)</string>
 		<key>Analytics</key>
