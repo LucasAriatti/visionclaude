@@ -129,7 +129,10 @@ class SpeechManager: NSObject, ObservableObject {
     @Published var isSpeaking: Bool = false
 
     // STT
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    /// Language used for both speech recognition and Apple TTS.
+    static let languageCode = "pt-BR"
+
+    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: SpeechManager.languageCode))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let audioEngine = AVAudioEngine()
@@ -348,11 +351,11 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func speakWithApple(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = AVSpeechSynthesisVoice(language: SpeechManager.languageCode)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate
 
         if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == "en-US" && $0.quality == .enhanced
+            $0.language == SpeechManager.languageCode && $0.quality == .enhanced
         }) {
             utterance.voice = premiumVoice
         }
