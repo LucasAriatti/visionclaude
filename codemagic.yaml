@@ -1,0 +1,51 @@
+# Codemagic build for the ClaudeVision iOS app.
+# Produces an unsigned .ipa to sign and install from Windows with Sideloadly.
+workflows:
+  ios-unsigned:
+    name: iOS build (unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+    when:
+      changeset:
+        includes:
+          - "ClaudeVision/ios/**"
+          - "codemagic.yaml"
+    working_directory: ClaudeVision/ios
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build (unsigned)
+        script: |
+          set -o pipefail
+          xcodebuild build \
+            -project ClaudeVision.xcodeproj \
+            -scheme ClaudeVision \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$CM_BUILD_DIR/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tee "$CM_BUILD_DIR/xcodebuild.log"
+      - name: Package IPA
+        script: |
+          APP="$CM_BUILD_DIR/dd/Build/Products/Release-iphoneos/ClaudeVision.app"
+          test -d "$APP" || { echo "App bundle not found at $APP"; exit 1; }
+          mkdir -p "$CM_BUILD_DIR/out/Payload"
+          cp -R "$APP" "$CM_BUILD_DIR/out/Payload/"
+          cd "$CM_BUILD_DIR/out"
+          zip -qry ClaudeVision-unsigned.ipa Payload
+          ls -lh ClaudeVision-unsigned.ipa
+    artifacts:
+      - $CM_BUILD_DIR/out/ClaudeVision-unsigned.ipa
+      - $CM_BUILD_DIR/xcodebuild.log
